@@ -1,18 +1,17 @@
 # Hello Kitty Tic Tac Toe
 
-A game Huw is making with Kuromi.
+A game Huw is making with Kuromi, one step at a time.
+
+Play it: https://huwelizabeth38.github.io/tic-tac-toe/
 
 ## How to play
 
-Open `index.html` on an iPad or in a browser. Two people take turns:
-one taps for 🍎 Apple, the other taps for 🎀 Ribbon.
-Apple goes first. Get three in a row to win.
-Tap **Play again** to start over.
+Player 1 and Player 2 each pick a piece on the start screen,
+then tap **Start playing**. Take turns tapping squares.
+Get three of your piece in a row to win.
 
-## Ideas to choose from
+## Huw's pieces
 
-Huw decides what to add next, one step at a time. Some ideas:
-
-- Lots of choices to press, as well as the normal ones
-- Purple squares, or another colour Huw picks
-- A sound when someone wins
+Pink bow, red bow, sun, blue, X, blue circle, apple,
+candy cane, pink heart, pink circle, Daddy Justin, Huw,
+Hello Kitty wink, and strawberry.

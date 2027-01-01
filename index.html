@@ -5,47 +5,122 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hello Kitty Tic Tac Toe</title>
 <style>
-  body { font-family: system-ui, sans-serif; text-align: center; margin: 2rem; background: #fff5f7; }
-  h1 { color: #db2777; }
+  body { font-family: system-ui, sans-serif; text-align: center; margin: 1.5rem; background: #fff5f7; color: #831843; }
+  h1 { color: #db2777; margin-bottom: .25rem; }
+  #picker h2 { margin: 1rem 0 .5rem; }
+  .pieces { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; max-width: 44rem; margin: 0 auto; }
+  .piece { width: 6.5rem; padding: .6rem .25rem; border: 3px solid #f9a8d4; border-radius: 1rem; background: white; cursor: pointer; font-size: .95rem; }
+  .piece .icon { display: block; font-size: 2.6rem; line-height: 1.2; }
+  .piece.chosen { border-color: #db2777; background: #fdf2f8; }
+  .piece.taken { opacity: .35; }
   #board { display: grid; grid-template-columns: repeat(3, 6rem); gap: .5rem; justify-content: center; }
   button.square { height: 6rem; font-size: 3rem; border: 3px solid #db2777; border-radius: 1rem; background: white; cursor: pointer; }
   #status { font-size: 1.5rem; min-height: 2rem; }
-  #again { font-size: 1.25rem; padding: .5rem 1.5rem; border-radius: 999px; border: 0; background: #db2777; color: white; cursor: pointer; }
+  .big { font-size: 1.25rem; padding: .6rem 1.6rem; border-radius: 999px; border: 0; background: #db2777; color: white; cursor: pointer; margin: .5rem; }
+  .red-bow { filter: hue-rotate(-35deg) saturate(2.2); }
+  .pink-circle { color: #ec4899; }
+  .blue-blob { color: #2563eb; }
 </style>
 </head>
 <body>
 <h1>Hello Kitty Tic Tac Toe</h1>
-<p id="status">🍎 Apple goes first</p>
-<div id="board"></div>
-<p><button id="again">Play again</button></p>
+
+<div id="picker">
+  <p>Player 1 and Player 2, pick your pieces!</p>
+  <h2>Player 1</h2>
+  <div class="pieces" id="pick1"></div>
+  <h2>Player 2</h2>
+  <div class="pieces" id="pick2"></div>
+  <p><button class="big" id="start">Start playing</button></p>
+</div>
+
+<div id="game" hidden>
+  <p id="status"></p>
+  <div id="board"></div>
+  <p>
+    <button class="big" id="again">Play again</button>
+    <button class="big" id="repick">Pick new pieces</button>
+  </p>
+</div>
+
 <script>
-const board = document.getElementById('board');
-const status = document.getElementById('status');
-const names = { '🍎': 'Apple', '🎀': 'Ribbon' };
-let turn = '🍎', cells = Array(9).fill(''), done = false;
+const PIECES = [
+  { id: 'pink-bow',    label: 'Pink bow',        icon: '🎀' },
+  { id: 'red-bow',     label: 'Red bow',         icon: '<span class="red-bow">🎀</span>' },
+  { id: 'sun',         label: 'Sun',             icon: '☀️' },
+  { id: 'blue',        label: 'Blue',            icon: '<span class="blue-blob">☁️</span>' },
+  { id: 'x',           label: 'X',               icon: '❌' },
+  { id: 'blue-circle', label: 'Blue circle',     icon: '🔵' },
+  { id: 'apple',       label: 'Apple',           icon: '🍎' },
+  { id: 'candy-cane',  label: 'Candy cane',      icon: '🍭' },
+  { id: 'pink-heart',  label: 'Pink heart',      icon: '🩷' },
+  { id: 'pink-circle', label: 'Pink circle',     icon: '<span class="pink-circle">⭕</span>' },
+  { id: 'justin',      label: 'Daddy Justin',    icon: '👨' },
+  { id: 'huw',         label: 'Huw',             icon: '👧' },
+  { id: 'kitty-wink',  label: 'Hello Kitty wink',icon: '😉' },
+  { id: 'strawberry',  label: 'Strawberry',      icon: '🍓' },
+];
+let chosen = ['apple', 'pink-bow'];
+let turn = 0, cells = Array(9).fill(-1), done = false;
 const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function draw() {
+const piece = id => PIECES.find(p => p.id === id);
+
+function drawPicker() {
+  [0, 1].forEach(player => {
+    const box = document.getElementById('pick' + (player + 1));
+    box.innerHTML = '';
+    PIECES.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'piece' + (chosen[player] === p.id ? ' chosen' : '') + (chosen[1 - player] === p.id ? ' taken' : '');
+      b.innerHTML = '<span class="icon">' + p.icon + '</span>' + p.label;
+      b.onclick = () => {
+        if (chosen[1 - player] === p.id) return;
+        chosen[player] = p.id;
+        drawPicker();
+      };
+      box.appendChild(b);
+    });
+  });
+}
+
+function drawBoard() {
+  const board = document.getElementById('board');
+  const status = document.getElementById('status');
   board.innerHTML = '';
   cells.forEach((v, i) => {
     const b = document.createElement('button');
-    b.className = 'square'; b.textContent = v;
+    b.className = 'square';
+    b.innerHTML = v === -1 ? '' : piece(chosen[v]).icon;
     b.onclick = () => {
-      if (done || cells[i]) return;
+      if (done || cells[i] !== -1) return;
       cells[i] = turn;
       const win = lines.some(l => l.every(j => cells[j] === turn));
-      if (win) { done = true; status.textContent = turn + ' ' + names[turn] + ' wins!'; }
-      else if (cells.every(Boolean)) { done = true; status.textContent = "It's a tie!"; }
-      else { turn = turn === '🍎' ? '🎀' : '🍎'; status.textContent = turn + ' ' + names[turn] + "'s turn"; }
-      draw();
+      if (win) { done = true; status.innerHTML = piece(chosen[turn]).icon + ' ' + piece(chosen[turn]).label + ' wins!'; }
+      else if (cells.every(c => c !== -1)) { done = true; status.textContent = "It's a tie!"; }
+      else { turn = 1 - turn; status.innerHTML = piece(chosen[turn]).icon + ' ' + piece(chosen[turn]).label + "'s turn"; }
+      drawBoard();
     };
     board.appendChild(b);
   });
 }
-document.getElementById('again').onclick = () => {
-  turn = '🍎'; cells = Array(9).fill(''); done = false;
-  status.textContent = '🍎 Apple goes first'; draw();
+
+function startGame() {
+  turn = 0; cells = Array(9).fill(-1); done = false;
+  document.getElementById('picker').hidden = true;
+  document.getElementById('game').hidden = false;
+  document.getElementById('status').innerHTML =
+    piece(chosen[0]).icon + ' ' + piece(chosen[0]).label + ' goes first';
+  drawBoard();
+}
+
+document.getElementById('start').onclick = startGame;
+document.getElementById('again').onclick = startGame;
+document.getElementById('repick').onclick = () => {
+  document.getElementById('game').hidden = true;
+  document.getElementById('picker').hidden = false;
+  drawPicker();
 };
-draw();
+drawPicker();
 </script>
 </body>
 </html>
