@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huw's Tic Tac Toe</title>
+<style>
+  body { font-family: system-ui, sans-serif; text-align: center; margin: 2rem; background: #faf5ff; }
+  h1 { color: #6b21a8; }
+  #board { display: grid; grid-template-columns: repeat(3, 6rem); gap: .5rem; justify-content: center; }
+  button.square { height: 6rem; font-size: 3rem; border: 3px solid #6b21a8; border-radius: 1rem; background: white; cursor: pointer; }
+  #status { font-size: 1.5rem; min-height: 2rem; }
+  #again { font-size: 1.25rem; padding: .5rem 1.5rem; border-radius: 999px; border: 0; background: #6b21a8; color: white; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Huw's Tic Tac Toe</h1>
+<p id="status">X goes first</p>
+<div id="board"></div>
+<p><button id="again">Play again</button></p>
+<script>
+const board = document.getElementById('board');
+const status = document.getElementById('status');
+let turn = 'X', cells = Array(9).fill(''), done = false;
+const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function draw() {
+  board.innerHTML = '';
+  cells.forEach((v, i) => {
+    const b = document.createElement('button');
+    b.className = 'square'; b.textContent = v;
+    b.onclick = () => {
+      if (done || cells[i]) return;
+      cells[i] = turn;
+      const win = lines.some(l => l.every(j => cells[j] === turn));
+      if (win) { done = true; status.textContent = turn + ' wins!'; }
+      else if (cells.every(Boolean)) { done = true; status.textContent = "It's a tie!"; }
+      else { turn = turn === 'X' ? 'O' : 'X'; status.textContent = turn + "'s turn"; }
+      draw();
+    };
+    board.appendChild(b);
+  });
+}
+document.getElementById('again').onclick = () => {
+  turn = 'X'; cells = Array(9).fill(''); done = false;
+  status.textContent = 'X goes first'; draw();
+};
+draw();
+</script>
+</body>
+</html>
